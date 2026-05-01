@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h2>Simple-Peer P2P Chat</h2>
+
+<textarea id="log" cols="60" rows="10" readonly></textarea><br>
+<input id="msg" placeholder="پیام..." size="50">
+<button onclick="send()">ارسال</button>
+
+<script src="https://unpkg.com/simple-peer@9.11.1/simplepeer.min.js"></script>
+<script>
+let p = new SimplePeer({ initiator: location.hash === '#1', trickle: false })
+
+p.on('signal', data => {
+  prompt("این کد را برای دوستت بفرست:", JSON.stringify(data))
+})
+
+p.on('connect', () => {
+  log("اتصال برقرار شد")
+})
+
+p.on('data', data => {
+  log("دوستت: " + data)
+})
+
+function log(t) {
+  document.getElementById('log').value += t + "\n"
+}
+
+function send() {
+  let m = document.getElementById('msg').value
+  p.send(m)
+  log("تو: " + m)
+}
+
+let code = prompt("کد دریافتی از دوستت را وارد کن:")
+if (code) p.signal(JSON.parse(code))
+</script>
+</body>
+</html>
